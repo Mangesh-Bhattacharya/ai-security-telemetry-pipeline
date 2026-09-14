@@ -46,7 +46,10 @@ class ThreatIntelClient:
         self._max_retries = max_retries
 
     async def __aenter__(self) -> ThreatIntelClient:
-        if self._client is None:
+        # Only stand up a real HTTP client (and pay its TLS/proxy setup
+        # cost) when there's a key to use it with — the mock path in
+        # lookup_ip never touches self._client.
+        if self._client is None and self._api_key:
             self._client = httpx.AsyncClient(timeout=DEFAULT_TIMEOUT)
         return self
 

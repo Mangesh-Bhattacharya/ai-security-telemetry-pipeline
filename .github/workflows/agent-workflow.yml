@@ -1,0 +1,58 @@
+name: Agent Workflow
+
+# Runs the same multi-agent workflow as the CLI (src/agents/orchestrator.py),
+# but as a GitHub Action: it enriches a telemetry batch, triages the results,
+# and files a GitHub Issue for anything at or above the escalation threshold.
+# GITHUB_TOKEN is the default Actions token scoped by the `permissions` block
+# below — no PAT/secret setup needed to demo issue filing in this repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_path:
+        description: "Path to a JSON/CSV telemetry batch in this repo"
+        required: false
+        default: "data/samples/sample_logs.json"
+      escalate_from:
+        description: "Minimum severity that files a GitHub Issue"
+        required: false
+        default: "high"
+        type: choice
+        options: [low, medium, high, critical]
+  schedule:
+    - cron: "0 6 * * *" # daily demo run; adjust or remove for a real deployment
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  run-agent-workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run agent workflow
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          python -m src.agents \
+            "${{ github.event.inputs.input_path || 'data/samples/sample_logs.json' }}" \
+            --report reports/agent_dashboard.html \
+            --escalate-from "${{ github.event.inputs.escalate_from || 'high' }}"
+
+      - name: Upload dashboard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-dashboard
+          path: reports/agent_dashboard.html

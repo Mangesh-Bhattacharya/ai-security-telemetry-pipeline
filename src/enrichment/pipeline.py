@@ -13,6 +13,9 @@ from src.enrichment.prompt_classifier import PromptInjectionClassifier, PromptRi
 from src.ingestion.schemas import LLMInteractionRecord, NetworkPayloadRecord, TelemetryRecord
 from src.security.redaction import RedactionEngine
 
+_SIGNIFICANT_SIGNAL_THRESHOLD = 30.0
+_MULTI_SIGNAL_BONUS = 10.0
+
 
 @dataclass
 class EnrichedRecord:
@@ -23,18 +26,33 @@ class EnrichedRecord:
 
     @property
     def risk_score(self) -> float:
-        """Aggregate 0-100 risk score blending threat intel and prompt risk."""
+        """Aggregate 0-100 risk score across threat intel, prompt risk, and redactions.
+
+        Uses the strongest single signal as the base rather than an average,
+        so one severe finding (e.g. a high-confidence prompt injection)
+        isn't diluted by weaker or absent signals. Records with more than
+        one independently elevated signal get a correlation bonus, since a
+        leaked credential sent from a flagged IP is worse than either fact
+        alone — this is what lets the triage agent actually escalate a
+        real finding instead of averaging it down to "medium".
+        """
 
         components: list[float] = []
         if self.threat_intel is not None:
-            components.append(self.threat_intel.abuse_score)
+            components.append(float(self.threat_intel.abuse_score))
         if self.prompt_risk is not None:
             components.append(self.prompt_risk.score * 100)
         if self.redacted_fields_found:
-            components.append(min(len(self.redacted_fields_found) * 10, 100))
+            unique_labels = set(self.redacted_fields_found)
+            components.append(min(40.0 + 15.0 * (len(unique_labels) - 1), 100.0))
+
         if not components:
             return 0.0
-        return round(sum(components) / len(components), 2)
+
+        base = max(components)
+        significant_count = sum(1 for c in components if c >= _SIGNIFICANT_SIGNAL_THRESHOLD)
+        bonus = _MULTI_SIGNAL_BONUS * max(0, significant_count - 1)
+        return round(min(base + bonus, 100.0), 2)
 
 
 class EnrichmentPipeline:

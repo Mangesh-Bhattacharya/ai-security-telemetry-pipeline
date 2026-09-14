@@ -1,6 +1,6 @@
 {
   "project_title": "AI & Security Telemetry Pipeline",
-  "description": "Agile execution board for the automated telemetry enrichment pipeline: ingestion, redaction, enrichment, and analytics.",
+  "description": "Agile execution board for the automated telemetry enrichment pipeline and its agent workflow: ingestion, redaction, enrichment, analytics, triage, and response.",
   "columns": ["Backlog", "In Progress", "Done"],
   "epics": [
     {
@@ -105,6 +105,68 @@
           "title": "Add Dependabot for dependency vulnerability alerts",
           "column": "Backlog",
           "labels": ["ci-cd", "epic:quality"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: Agentic Workflow & GitHub Integration",
+      "description": "Chain pipeline agents into response agents (triage, incident response, GitHub issue filing) behind a supervisor orchestrator.",
+      "stories": [
+        {
+          "title": "Wrap ingestion/enrichment/analytics as agents behind a shared WorkflowContext",
+          "column": "Done",
+          "labels": ["agents", "epic:agents"]
+        },
+        {
+          "title": "Build triage agent with configurable severity escalation threshold",
+          "column": "Done",
+          "labels": ["agents", "epic:agents"]
+        },
+        {
+          "title": "Build incident-response agent (template-based drafts, pluggable LLM call)",
+          "column": "Done",
+          "labels": ["agents", "epic:agents"]
+        },
+        {
+          "title": "Build async GitHub Issues client with dedupe + dry-run fallback",
+          "column": "Done",
+          "labels": ["agents", "github", "epic:agents"]
+        },
+        {
+          "title": "Run the agent workflow as a GitHub Action (workflow_dispatch + schedule)",
+          "column": "Done",
+          "labels": ["agents", "ci-cd", "epic:agents"]
+        },
+        {
+          "title": "Add a PagerDuty/Slack response agent alongside GitHub issue filing",
+          "column": "Backlog",
+          "labels": ["agents", "epic:agents"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: Hosted Service",
+      "description": "Expose the agent workflow as an API a client system's own telemetry pipeline can call.",
+      "stories": [
+        {
+          "title": "Build FastAPI service exposing POST /telemetry/batch over the orchestrator",
+          "column": "Done",
+          "labels": ["service", "epic:service"]
+        },
+        {
+          "title": "Add optional bearer-token auth (SERVICE_API_KEY) to the service",
+          "column": "Done",
+          "labels": ["service", "security", "epic:service"]
+        },
+        {
+          "title": "Add per-client rate limiting ahead of a real multi-tenant deployment",
+          "column": "Backlog",
+          "labels": ["service", "epic:service", "tech-debt"]
+        },
+        {
+          "title": "Build a client-facing app/UI on top of the service",
+          "column": "Backlog",
+          "labels": ["service", "app", "epic:service"]
         }
       ]
     }

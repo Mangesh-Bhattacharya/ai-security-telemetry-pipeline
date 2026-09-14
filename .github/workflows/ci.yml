@@ -40,6 +40,9 @@ jobs:
       - name: CLI smoke test
         run: python -m src.pipeline data/samples/sample_logs.json --report reports/ci_dashboard.html
 
+      - name: Agent workflow smoke test (dry-run, no GitHub token)
+        run: python -m src.agents data/samples/sample_logs.json --report reports/ci_agent_dashboard.html
+
       - name: Upload coverage report
         if: matrix.python-version == '3.11'
         uses: actions/upload-artifact@v4

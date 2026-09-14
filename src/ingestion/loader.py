@@ -48,7 +48,7 @@ class IngestionResult:
         return len(self.rejected)
 
 
-def _coerce_record(raw: dict[str, Any]) -> TelemetryRecord:
+def coerce_record(raw: dict[str, Any]) -> TelemetryRecord:
     kind = raw.get("kind")
     model = _KIND_TO_MODEL.get(kind)
     if model is None:
@@ -93,7 +93,7 @@ def load_records(path: str | Path) -> IngestionResult:
     result = IngestionResult()
     for index, raw in enumerate(raw_rows):
         try:
-            result.records.append(_coerce_record(raw))
+            result.records.append(coerce_record(raw))
         except (ValidationError, ValueError) as exc:
             result.rejected.append({"index": index, "raw": raw, "error": str(exc)})
     return result
