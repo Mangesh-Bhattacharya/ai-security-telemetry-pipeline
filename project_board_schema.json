@@ -1,0 +1,112 @@
+{
+  "project_title": "AI & Security Telemetry Pipeline",
+  "description": "Agile execution board for the automated telemetry enrichment pipeline: ingestion, redaction, enrichment, and analytics.",
+  "columns": ["Backlog", "In Progress", "Done"],
+  "epics": [
+    {
+      "name": "Epic: Ingestion & Schema Validation",
+      "description": "Validate raw JSON/CSV telemetry against Pydantic schemas before anything downstream touches it.",
+      "stories": [
+        {
+          "title": "Define Pydantic schemas for LLM interaction and network payload records",
+          "column": "Done",
+          "labels": ["ingestion", "epic:ingestion"]
+        },
+        {
+          "title": "Implement JSON/CSV batch loader with per-row reject collection",
+          "column": "Done",
+          "labels": ["ingestion", "epic:ingestion"]
+        },
+        {
+          "title": "Add schema versioning / migration strategy for future log formats",
+          "column": "Backlog",
+          "labels": ["ingestion", "epic:ingestion", "tech-debt"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: PII Redaction & Secret Masking",
+      "description": "Zero-trust interception of raw logs before any external API dispatch.",
+      "stories": [
+        {
+          "title": "Build regex secret/PII pattern library (API keys, SSNs, emails, credit cards)",
+          "column": "Done",
+          "labels": ["security", "epic:redaction"]
+        },
+        {
+          "title": "Integrate Microsoft Presidio as an optional PII backend",
+          "column": "Done",
+          "labels": ["security", "epic:redaction"]
+        },
+        {
+          "title": "Add redaction audit log for compliance review",
+          "column": "Backlog",
+          "labels": ["security", "epic:redaction"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: Async Threat & AI Enrichment",
+      "description": "Enrich redacted telemetry with IP reputation and prompt-injection risk signals.",
+      "stories": [
+        {
+          "title": "Implement async AbuseIPDB-style client with exponential backoff",
+          "column": "Done",
+          "labels": ["enrichment", "epic:enrichment"]
+        },
+        {
+          "title": "Add deterministic mock fallback for offline/CI enrichment",
+          "column": "Done",
+          "labels": ["enrichment", "epic:enrichment"]
+        },
+        {
+          "title": "Ship heuristic prompt-injection classifier + pluggable HF adapter",
+          "column": "Done",
+          "labels": ["enrichment", "ai-security", "epic:enrichment"]
+        },
+        {
+          "title": "Add VirusTotal client as a second threat intel source",
+          "column": "In Progress",
+          "labels": ["enrichment", "epic:enrichment"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: Analytics & Reporting",
+      "description": "Aggregate risk and generate standalone visual reports.",
+      "stories": [
+        {
+          "title": "Aggregate risk scores and threat distributions with pandas",
+          "column": "Done",
+          "labels": ["analytics", "epic:analytics"]
+        },
+        {
+          "title": "Generate standalone Plotly HTML dashboard",
+          "column": "Done",
+          "labels": ["analytics", "epic:analytics"]
+        },
+        {
+          "title": "Add anomaly trend detection over rolling time windows",
+          "column": "Backlog",
+          "labels": ["analytics", "epic:analytics"]
+        }
+      ]
+    },
+    {
+      "name": "Epic: CI/CD & Quality Gates",
+      "description": "Automated linting, SAST, and >85% coverage enforcement on every push.",
+      "stories": [
+        {
+          "title": "Set up ruff + bandit + pytest-cov GitHub Actions workflow",
+          "column": "Done",
+          "labels": ["ci-cd", "epic:quality"]
+        },
+        {
+          "title": "Add Dependabot for dependency vulnerability alerts",
+          "column": "Backlog",
+          "labels": ["ci-cd", "epic:quality"]
+        }
+      ]
+    }
+  ]
+}
