@@ -53,3 +53,39 @@ def test_redact_record_fields_only_touches_string_fields():
     assert sanitized["count"] == 5
     assert "a@b.com" not in sanitized["prompt"]
     assert "EMAIL" in found
+
+
+# Synthetic tokens are built by concatenation so secret scanners do not
+# flag these fixtures as real leaked credentials.
+def test_redacts_github_fine_grained_token():
+    engine = RedactionEngine(use_presidio=False)
+    token = "github_pat_" + "11ABCDEFG0" + "aBcDeFgHiJkL_mNoPqRsTuVwXyZ0123456789"
+    result = engine.redact_text(f"token {token} end")
+    assert token not in result.text
+    assert "GITHUB_TOKEN" in result.found
+
+
+def test_redacts_openai_scoped_keys():
+    engine = RedactionEngine(use_presidio=False)
+    for scope in ("proj", "svcacct", "admin"):
+        token = f"sk-{scope}-" + "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCd"
+        result = engine.redact_text(f"key {token} end")
+        assert token not in result.text
+        assert "OPENAI_API_KEY" in result.found
+
+
+def test_anthropic_key_not_mislabelled_as_openai():
+    engine = RedactionEngine(use_presidio=False)
+    token = "sk-ant-api03-" + "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+    result = engine.redact_text(f"key {token} end")
+    assert token not in result.text
+    assert "ANTHROPIC_API_KEY" in result.found
+    assert "OPENAI_API_KEY" not in result.found
+
+
+def test_redacts_aws_temporary_access_key():
+    engine = RedactionEngine(use_presidio=False)
+    token = "ASIA" + "IOSFODNN7EXAMPLE"
+    result = engine.redact_text(f"key {token} end")
+    assert token not in result.text
+    assert "AWS_ACCESS_KEY" in result.found

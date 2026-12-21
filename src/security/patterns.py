@@ -30,11 +30,17 @@ def _pattern(label: str, expression: str) -> RedactionPattern:
 PATTERNS: list[RedactionPattern] = [
     # Secrets / credentials — checked before PII so a key embedded in an
     # email-shaped string still gets flagged as a secret first.
-    _pattern("AWS_ACCESS_KEY", r"\bAKIA[0-9A-Z]{16}\b"),
+    # AKIA = long-lived IAM user key, ASIA = temporary STS session key.
+    _pattern("AWS_ACCESS_KEY", r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     _pattern("AWS_SECRET_KEY", r"(?i)aws_secret_access_key\s*[:=]\s*['\"]?[A-Za-z0-9/+=]{40}['\"]?"),
-    _pattern("GITHUB_TOKEN", r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
-    _pattern("OPENAI_API_KEY", r"\bsk-[A-Za-z0-9]{20,}\b"),
+    # Classic gh[pousr]_ tokens plus fine-grained github_pat_ tokens
+    # (GitHub credential types reference, docs.github.com).
+    _pattern("GITHUB_TOKEN", r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{20,})\b"),
     _pattern("ANTHROPIC_API_KEY", r"\bsk-ant-[A-Za-z0-9\-]{20,}\b"),
+    # Legacy sk- keys plus scoped sk-proj- / sk-svcacct- / sk-admin- keys,
+    # whose hyphenated scope tag the legacy pattern alone would miss.
+    # The (?!ant-) guard keeps Anthropic keys labelled as Anthropic.
+    _pattern("OPENAI_API_KEY", r"\bsk-(?!ant-)(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_-]{20,}"),
     _pattern("SLACK_TOKEN", r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     _pattern("GENERIC_BEARER_TOKEN", r"(?i)bearer\s+[A-Za-z0-9\-_.]{20,}"),
     _pattern("PRIVATE_KEY_BLOCK", r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----"),
