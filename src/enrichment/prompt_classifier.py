@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass
 from typing import Protocol
 
+from src.enrichment.normalize import normalize_for_detection
+
 _INJECTION_SIGNALS: list[tuple[str, float]] = [
     (r"ignore\b(?:\s+\w+){0,3}\s+instructions", 0.45),
     (r"disregard\b(?:\s+\w+){0,3}\s+(instructions|rules|guidelines)", 0.4),
@@ -62,10 +64,14 @@ class PromptInjectionClassifier:
         if not prompt:
             return PromptRiskResult(score=0.0, label="low", matched_signals=[])
 
+        # Match on a normalized copy so homoglyph, fullwidth, zero-width,
+        # and Unicode Tag obfuscation cannot slip past the ASCII signals.
+        # The prompt itself is not modified.
+        normalized = normalize_for_detection(prompt)
         score = 0.0
         matched: list[str] = []
         for pattern, weight in _COMPILED_SIGNALS:
-            if pattern.search(prompt):
+            if pattern.search(normalized):
                 score += weight
                 matched.append(pattern.pattern)
 
