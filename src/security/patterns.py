@@ -42,6 +42,19 @@ PATTERNS: list[RedactionPattern] = [
     # The (?!ant-) guard keeps Anthropic keys labelled as Anthropic.
     _pattern("OPENAI_API_KEY", r"\bsk-(?!ant-)(?:(?:proj|svcacct|admin)-)?[A-Za-z0-9_-]{20,}"),
     _pattern("SLACK_TOKEN", r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    # Bare JWTs (base64url header.payload.signature, header JSON starts
+    # "eyJ") leak when they appear without a "Bearer" prefix; checked
+    # before the generic bearer pattern so they are labelled as JWTs.
+    _pattern("JWT", r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"),
+    # Google API keys are "AIza" plus 35 url-safe characters.
+    _pattern("GOOGLE_API_KEY", r"\bAIza[0-9A-Za-z\-_]{35}\b"),
+    # Stripe secret/restricted keys (publishable pk_ keys are not secrets
+    # and are deliberately not matched) and webhook signing secrets.
+    _pattern("STRIPE_SECRET_KEY", r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b"),
+    _pattern("STRIPE_WEBHOOK_SECRET", r"\bwhsec_[A-Za-z0-9]{16,}\b"),
+    # GitLab personal access tokens and npm automation/access tokens.
+    _pattern("GITLAB_TOKEN", r"\bglpat-[A-Za-z0-9\-_]{20,}\b"),
+    _pattern("NPM_TOKEN", r"\bnpm_[A-Za-z0-9]{36}\b"),
     _pattern("GENERIC_BEARER_TOKEN", r"(?i)bearer\s+[A-Za-z0-9\-_.]{20,}"),
     _pattern("PRIVATE_KEY_BLOCK", r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----"),
     # PII

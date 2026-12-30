@@ -89,3 +89,58 @@ def test_redacts_aws_temporary_access_key():
     result = engine.redact_text(f"key {token} end")
     assert token not in result.text
     assert "AWS_ACCESS_KEY" in result.found
+
+
+def test_redacts_bare_jwt():
+    engine = RedactionEngine(use_presidio=False)
+    token = (
+        "eyJ" + "hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+        + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0"
+        + "." + "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+    )
+    result = engine.redact_text(f"session {token} end")
+    assert token not in result.text
+    assert "JWT" in result.found
+
+
+def test_redacts_google_api_key():
+    engine = RedactionEngine(use_presidio=False)
+    token = "AIza" + "SyA1234567890abcdefghijklmnopqrstuv"
+    result = engine.redact_text(f"key {token} end")
+    assert token not in result.text
+    assert "GOOGLE_API_KEY" in result.found
+
+
+def test_redacts_stripe_secret_and_webhook_keys():
+    engine = RedactionEngine(use_presidio=False)
+    secret = "sk_" + "live_51H7exampleKEYabcdefghijklmnop"
+    webhook = "whsec_" + "abcdefghijklmnopqrstuvwxyz012345"
+    result = engine.redact_text(f"{secret} {webhook}")
+    assert secret not in result.text
+    assert webhook not in result.text
+    assert "STRIPE_SECRET_KEY" in result.found
+    assert "STRIPE_WEBHOOK_SECRET" in result.found
+
+
+def test_redacts_gitlab_token():
+    engine = RedactionEngine(use_presidio=False)
+    token = "glpat-" + "AbCdEfGhIjKlMnOpQrSt"
+    result = engine.redact_text(f"token {token} end")
+    assert token not in result.text
+    assert "GITLAB_TOKEN" in result.found
+
+
+def test_redacts_npm_token():
+    engine = RedactionEngine(use_presidio=False)
+    token = "npm_" + "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+    result = engine.redact_text(f"token {token} end")
+    assert token not in result.text
+    assert "NPM_TOKEN" in result.found
+
+
+def test_short_lookalikes_not_redacted():
+    engine = RedactionEngine(use_presidio=False)
+    text = "npm_install glpat-short sk_live_short AIzaShort whsec_tiny"
+    result = engine.redact_text(text)
+    assert result.text == text
+    assert result.found == []
