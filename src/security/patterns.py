@@ -55,6 +55,18 @@ PATTERNS: list[RedactionPattern] = [
     # GitLab personal access tokens and npm automation/access tokens.
     _pattern("GITLAB_TOKEN", r"\bglpat-[A-Za-z0-9\-_]{20,}\b"),
     _pattern("NPM_TOKEN", r"\bnpm_[A-Za-z0-9]{36}\b"),
+    # Hugging Face access tokens, SendGrid API keys, Shopify access
+    # tokens, Slack app-level tokens and incoming-webhook URLs (the URL
+    # itself is the credential), and PyPI API tokens.
+    _pattern("HUGGINGFACE_TOKEN", r"\bhf_[A-Za-z0-9]{34,}\b"),
+    _pattern("SENDGRID_API_KEY", r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b"),
+    _pattern("SHOPIFY_TOKEN", r"\bshp(?:at|ca|pa|ss)_[0-9a-fA-F]{32}\b"),
+    _pattern("SLACK_APP_TOKEN", r"\bxapp-\d-[A-Za-z0-9-]{10,}\b"),
+    _pattern(
+        "SLACK_WEBHOOK_URL",
+        r"https://hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{24}\b",
+    ),
+    _pattern("PYPI_TOKEN", r"\bpypi-[A-Za-z0-9_-]{50,}\b"),
     _pattern("GENERIC_BEARER_TOKEN", r"(?i)bearer\s+[A-Za-z0-9\-_.]{20,}"),
     _pattern("PRIVATE_KEY_BLOCK", r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----"),
     # PII
